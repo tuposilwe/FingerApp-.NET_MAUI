@@ -13,13 +13,126 @@ namespace MauiApp3
     {
         private bool isPollingPreview = false;
         private bool isWaitingForQuality = false;
+        private bool isDeviceConnected = false;
+        private bool isDeviceInitialized = false;
         private CancellationTokenSource? pollingCancellationTokenSource;
         private CancellationTokenSource? autoCaptureCancellationTokenSource;
+        private CancellationTokenSource? deviceMonitorCancellationTokenSource;
 
         public MainPage()
         {
             InitializeComponent();
+            UpdateButtonStates();
+            StartDeviceMonitoring();
         }
+
+        #region Device Connection Monitoring
+        private void StartDeviceMonitoring()
+        {
+            deviceMonitorCancellationTokenSource?.Cancel();
+            deviceMonitorCancellationTokenSource = new CancellationTokenSource();
+
+            _ = Task.Run(async () =>
+            {
+                while (!deviceMonitorCancellationTokenSource.Token.IsCancellationRequested)
+                {
+                    await Task.Delay(2000);
+
+                    try
+                    {
+                        string status = await SendCommand("GET_STATUS");
+                        bool wasConnected = isDeviceConnected;
+                        bool wasInitialized = isDeviceInitialized;
+
+                        if (status.StartsWith("CONNECTED") ||
+                            status.StartsWith("NOT_INITIALIZED") ||
+                            (status.Contains("SerialNo") && !status.StartsWith("ERROR")))
+                        {
+                            isDeviceConnected = true;
+                            isDeviceInitialized = !status.StartsWith("NOT_INITIALIZED");
+                        }
+                        else
+                        {
+                            isDeviceConnected = false;
+                            isDeviceInitialized = false;
+                        }
+
+                        if (wasConnected != isDeviceConnected || wasInitialized != isDeviceInitialized)
+                        {
+                            MainThread.BeginInvokeOnMainThread(() =>
+                            {
+                                UpdateConnectionStatus();
+                                UpdateButtonStates();
+                            });
+                        }
+                    }
+                    catch
+                    {
+                        if (isDeviceConnected || isDeviceInitialized)
+                        {
+                            isDeviceConnected = false;
+                            isDeviceInitialized = false;
+
+                            MainThread.BeginInvokeOnMainThread(() =>
+                            {
+                                UpdateConnectionStatus();
+                                UpdateButtonStates();
+                                StopPollingPreview();
+                            });
+                        }
+                    }
+                }
+            }, deviceMonitorCancellationTokenSource.Token);
+        }
+
+        private void UpdateConnectionStatus()
+        {
+            if (isDeviceConnected)
+            {
+                if (isDeviceInitialized)
+                {
+                    LblStatus.Text = "Device Connected & Initialized";
+                    LblStatus.TextColor = Colors.Green;
+                }
+                else
+                {
+                    LblStatus.Text = "Device Connected - Ready to Initialize";
+                    LblStatus.TextColor = Colors.Blue;
+                }
+            }
+            else
+            {
+                LblStatus.Text = "Device Disconnected";
+                LblStatus.TextColor = Colors.Red;
+                ImgPreview.Source = null;
+                LblQuality.Text = "Quality: N/A, NFIQ: N/A";
+                QualityProgress.Progress = 0;
+            }
+        }
+
+        private void UpdateButtonStates()
+        {
+            BtnInit.IsEnabled = isDeviceConnected && !isDeviceInitialized;
+            BtnStart.IsEnabled = isDeviceInitialized;
+            BtnStop.IsEnabled = isDeviceInitialized;
+            BtnUninit.IsEnabled = isDeviceInitialized;
+            BtnCheckStatus.IsEnabled = isDeviceConnected;
+            BtnGetCapture.IsEnabled = isDeviceInitialized;
+            BtnAutoCapture.IsEnabled = isDeviceInitialized;
+
+            // Update Auto Capture button appearance
+            if (isWaitingForQuality)
+            {
+                BtnAutoCapture.Text = "Cancel Auto";
+                BtnAutoCapture.BackgroundColor = Colors.LightCoral;
+            }
+            else
+            {
+                BtnAutoCapture.Text = "Auto Capture";
+                BtnAutoCapture.BackgroundColor = Colors.LightGreen;
+            }
+        }
+        #endregion
 
         #region Named Pipe Communication
         private async Task<string> SendCommand(string cmd)
@@ -46,14 +159,29 @@ namespace MauiApp3
         #region Device Control Buttons
         private async void Init_Clicked(object sender, EventArgs e)
         {
+            if (!isDeviceConnected) return;
+
             LblStatus.Text = await SendCommand("INIT");
-            await CheckDeviceStatusAsync();
+
+            if (LblStatus.Text == "OK")
+            {
+                isDeviceInitialized = true;
+                UpdateConnectionStatus();
+                UpdateButtonStates();
+            }
         }
 
         private async void Uninit_Clicked(object sender, EventArgs e)
         {
             StopPollingPreview();
             LblStatus.Text = await SendCommand("UNINIT");
+
+            if (LblStatus.Text == "OK")
+            {
+                isDeviceInitialized = false;
+                UpdateConnectionStatus();
+                UpdateButtonStates();
+            }
         }
 
         private async void Start_Clicked(object sender, EventArgs e)
@@ -70,11 +198,6 @@ namespace MauiApp3
 
         private async void CheckDeviceStatus_Clicked(object sender, EventArgs e)
         {
-            await CheckDeviceStatusAsync();
-        }
-
-        private async Task CheckDeviceStatusAsync()
-        {
             string status = await SendCommand("GET_STATUS");
             await DisplayAlert("Device Status", status, "OK");
         }
@@ -83,34 +206,31 @@ namespace MauiApp3
         #region Preview Polling
         private void StartPollingPreview()
         {
-            if (isPollingPreview) return;
+            if (isPollingPreview || !isDeviceInitialized) return;
 
             isPollingPreview = true;
-
-            // Cancel any existing cancellation token source
             pollingCancellationTokenSource?.Cancel();
-            pollingCancellationTokenSource?.Dispose();
-
-            // Create new cancellation token source
             pollingCancellationTokenSource = new CancellationTokenSource();
 
             _ = Task.Run(async () =>
             {
                 while (isPollingPreview && !pollingCancellationTokenSource.Token.IsCancellationRequested)
                 {
+                    if (!isDeviceInitialized)
+                    {
+                        StopPollingPreview();
+                        break;
+                    }
+
                     string previewResponse = await SendCommand("GET_PREVIEW");
                     if (!previewResponse.StartsWith("ERROR"))
                     {
                         var parts = previewResponse.Split('|');
                         if (parts.Length >= 3)
                         {
-                            string base64Image = parts[0];
-                            string qualityStr = parts[1];
-                            string nfiqStr = parts[2];
-
                             MainThread.BeginInvokeOnMainThread(() =>
                             {
-                                UpdatePreview(base64Image, qualityStr, nfiqStr);
+                                UpdatePreview(parts[0], parts[1], parts[2]);
                             });
                         }
                     }
@@ -123,7 +243,6 @@ namespace MauiApp3
         {
             isPollingPreview = false;
             pollingCancellationTokenSource?.Cancel();
-            pollingCancellationTokenSource?.Dispose();
             pollingCancellationTokenSource = null;
         }
 
@@ -141,30 +260,33 @@ namespace MauiApp3
 
                 if (int.TryParse(qualityStr, out int quality) && int.TryParse(nfiqStr, out int nfiq))
                 {
+                    QualityProgress.Progress = Math.Min(quality / 100.0, 1.0);
+
                     if (quality >= 60 && nfiq <= 2)
                     {
                         LblQuality.TextColor = Colors.Green;
-                        QualityProgress.Progress = Math.Min(quality / 100.0, 1.0);
                         QualityProgress.ProgressColor = Colors.Green;
                     }
                     else
                     {
                         LblQuality.TextColor = Colors.Red;
-                        QualityProgress.Progress = Math.Min(quality / 100.0, 1.0);
                         QualityProgress.ProgressColor = Colors.Red;
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error updating preview: {ex.Message}");
-            }
+            catch { }
         }
         #endregion
 
         #region Capture Buttons
         private async void GetCapture_Clicked(object sender, EventArgs e)
         {
+            if (!isDeviceInitialized)
+            {
+                await DisplayAlert("Error", "Device not initialized", "OK");
+                return;
+            }
+
             var qualityResponse = await SendCommand("GET_PREVIEW");
             if (!qualityResponse.StartsWith("ERROR"))
             {
@@ -177,52 +299,56 @@ namespace MauiApp3
                     {
                         string paths = await SendCommand("GET_CAPTURE");
                         LblStatus.Text = paths;
-                        await DisplayAlert("Success",
-                            $"Capture saved successfully!\nQuality: {quality}, NFIQ: {nfiq}", "OK");
+                        await DisplayAlert("Success", $"Quality: {quality}, NFIQ: {nfiq}", "OK");
                         return;
                     }
 
-                    await DisplayAlert("Quality Check Failed",
-                        $"Current quality ({quality}, NFIQ: {nfiq}) doesn't meet requirements (71, 2). Please place finger properly.",
-                        "OK");
-                    return;
+                    await DisplayAlert("Quality Low", $"Quality: {quality}, NFIQ: {nfiq}", "OK");
                 }
             }
-            await DisplayAlert("Error", "Cannot get preview quality", "OK");
         }
 
         private void CaptureWithQualityCheck_Clicked(object sender, EventArgs e)
         {
+            if (!isDeviceInitialized) return;
+
             if (isWaitingForQuality)
             {
-                // Cancel auto capture
-                autoCaptureCancellationTokenSource?.Cancel();
-                autoCaptureCancellationTokenSource?.Dispose();
-                autoCaptureCancellationTokenSource = null;
                 isWaitingForQuality = false;
+                autoCaptureCancellationTokenSource?.Cancel();
                 LblStatus.Text = "Auto capture cancelled";
+                UpdateButtonStates();
                 return;
             }
 
             isWaitingForQuality = true;
+            UpdateButtonStates();
             LblStatus.Text = "Waiting for quality fingerprint...";
 
-            // Cancel any existing cancellation token source
             autoCaptureCancellationTokenSource?.Cancel();
-            autoCaptureCancellationTokenSource?.Dispose();
-
-            // Create new cancellation token source
             autoCaptureCancellationTokenSource = new CancellationTokenSource();
-            CancellationToken token = autoCaptureCancellationTokenSource.Token;
 
             _ = Task.Run(async () =>
             {
                 int attempts = 0;
                 const int maxAttempts = 100;
 
-                while (isWaitingForQuality && attempts < maxAttempts && !token.IsCancellationRequested)
+                while (isWaitingForQuality && attempts < maxAttempts &&
+                       !autoCaptureCancellationTokenSource.Token.IsCancellationRequested)
                 {
                     attempts++;
+
+                    if (!isDeviceInitialized)
+                    {
+                        MainThread.BeginInvokeOnMainThread(() =>
+                        {
+                            isWaitingForQuality = false;
+                            UpdateButtonStates();
+                            LblStatus.Text = "Device not initialized";
+                        });
+                        break;
+                    }
+
                     string previewResponse = await SendCommand("GET_PREVIEW");
 
                     if (!previewResponse.StartsWith("ERROR"))
@@ -234,7 +360,7 @@ namespace MauiApp3
                         {
                             MainThread.BeginInvokeOnMainThread(() =>
                             {
-                                LblStatus.Text = $"Checking... Quality: {quality}, NFIQ: {nfiq} (Attempt {attempts}/{maxAttempts})";
+                                LblStatus.Text = $"Quality: {quality}, NFIQ: {nfiq} ({attempts}/{maxAttempts})";
                                 UpdatePreview(parts[0], parts[1], parts[2]);
                             });
 
@@ -243,15 +369,12 @@ namespace MauiApp3
                                 MainThread.BeginInvokeOnMainThread(async () =>
                                 {
                                     isWaitingForQuality = false;
-
-                                    // Clean up cancellation token source
-                                    autoCaptureCancellationTokenSource?.Dispose();
-                                    autoCaptureCancellationTokenSource = null;
+                                    UpdateButtonStates();
+                                    autoCaptureCancellationTokenSource?.Cancel();
 
                                     string paths = await SendCommand("GET_CAPTURE");
                                     LblStatus.Text = paths;
-                                    await DisplayAlert("Auto-Capture",
-                                        $"Captured successfully!\nQuality: {quality}, NFIQ: {nfiq}", "OK");
+                                    await DisplayAlert("Auto-Capture", $"Quality: {quality}, NFIQ: {nfiq}", "OK");
                                 });
                                 break;
                             }
@@ -261,18 +384,14 @@ namespace MauiApp3
                     await Task.Delay(300);
                 }
 
-                if (isWaitingForQuality && attempts >= maxAttempts)
+                if (isWaitingForQuality)
                 {
-                    MainThread.BeginInvokeOnMainThread(async () =>
+                    MainThread.BeginInvokeOnMainThread(() =>
                     {
                         isWaitingForQuality = false;
-
-                        // Clean up cancellation token source
-                        autoCaptureCancellationTokenSource?.Dispose();
-                        autoCaptureCancellationTokenSource = null;
-
-                        LblStatus.Text = "Auto capture timeout - no good quality found";
-                        await DisplayAlert("Timeout", "Could not find fingerprint with required quality within 30 seconds.", "OK");
+                        UpdateButtonStates();
+                        LblStatus.Text = attempts >= maxAttempts ?
+                            "Timeout - no good quality" : "Auto capture stopped";
                     });
                 }
             });
@@ -287,8 +406,9 @@ namespace MauiApp3
 
             isWaitingForQuality = false;
             autoCaptureCancellationTokenSource?.Cancel();
-            autoCaptureCancellationTokenSource?.Dispose();
-            autoCaptureCancellationTokenSource = null;
+
+            deviceMonitorCancellationTokenSource?.Cancel();
+            UpdateButtonStates();
         }
         #endregion
     }

@@ -16,16 +16,16 @@
 
             <!-- Row 1: Device Control Buttons -->
             <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                <Button Text="Init" Clicked="Init_Clicked"/>
-                <Button Text="Start" Clicked="Start_Clicked"/>
-                <Button Text="Stop" Clicked="Stop_Clicked"/>
-                <Button Text="Uninit" Clicked="Uninit_Clicked"/>
+                <Button x:Name="BtnInit" Text="Init" Clicked="Init_Clicked"/>
+                <Button x:Name="BtnStart" Text="Start" Clicked="Start_Clicked"/>
+                <Button x:Name="BtnStop" Text="Stop" Clicked="Stop_Clicked"/>
+                <Button x:Name="BtnUninit" Text="Uninit" Clicked="Uninit_Clicked"/>
             </HorizontalStackLayout>
 
             <!-- Row 2: Capture & Status Buttons -->
             <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                <Button Text="Check Status" Clicked="CheckDeviceStatus_Clicked"/>
-                <Button Text="Get Capture" Clicked="GetCapture_Clicked"/>
+                <Button x:Name="BtnCheckStatus" Text="Check Status" Clicked="CheckDeviceStatus_Clicked"/>
+                <Button x:Name="BtnGetCapture" Text="Get Capture" Clicked="GetCapture_Clicked"/>
                 <Button x:Name="BtnAutoCapture"
                         Text="Auto Capture"
                         BackgroundColor="LightGreen"
