@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 namespace MauiApp3
 {
@@ -18,6 +19,7 @@ namespace MauiApp3
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+            Debug.WriteLine("Hi pal, this should show up in the Output -> Debug window!");
 
             return builder.Build();
         }
