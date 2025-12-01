@@ -1,37 +1,63 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp3.MainPage">
+             x:Class="MauiApp3.MainPage"
+             BackgroundColor="White"
+             Title="MFS100 Scanner">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="20">
 
+            <!-- App Title -->
             <Label Text="MFS100 Fingerprint Scanner"
-           FontSize="26"
-           HorizontalOptions="Center" />
+                   FontSize="26"
+                   HorizontalOptions="Center"
+                   TextColor="Black"/>
 
-            <HorizontalStackLayout Spacing="10">
-                <Button Text="Initialize" Clicked="Init_Clicked" />
-                <Button Text="Start Capture" x:Name="BtnStart" IsEnabled="False" Clicked="Start_Clicked" />
-                <Button Text="Stop" x:Name="BtnStop" IsEnabled="False" Clicked="Stop_Clicked" />
-                <Button Text="Uninit" x:Name="BtnUninit" IsEnabled="False" Clicked="Uninit_Clicked" />
+            <!-- Row 1: Device Control Buttons -->
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Button Text="Init" Clicked="Init_Clicked"/>
+                <Button Text="Start" Clicked="Start_Clicked"/>
+                <Button Text="Stop" Clicked="Stop_Clicked"/>
+                <Button Text="Uninit" Clicked="Uninit_Clicked"/>
             </HorizontalStackLayout>
 
-            <Label Text="Status:" FontSize="18"/>
+            <!-- Row 2: Capture & Status Buttons -->
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Button Text="Check Status" Clicked="CheckDeviceStatus_Clicked"/>
+                <Button Text="Get Capture" Clicked="GetCapture_Clicked"/>
+                <Button x:Name="BtnAutoCapture"
+                        Text="Auto Capture"
+                        BackgroundColor="LightGreen"
+                        Clicked="CaptureWithQualityCheck_Clicked"/>
+            </HorizontalStackLayout>
+
+            <!-- Device Status Labels -->
+            <Label Text="Device Status:" FontSize="18" TextColor="Black"/>
             <Label x:Name="LblStatus" FontSize="16" TextColor="Blue"/>
 
-            <Label Text="Preview Quality:" FontSize="18" />
-            <Label x:Name="LblQuality" FontSize="16"/>
+            <!-- Preview Quality Labels -->
+            <Label Text="Preview Quality:" FontSize="18" TextColor="Black"/>
+            <Label x:Name="LblQuality" FontSize="16" TextColor="Green"/>
 
-            <Image x:Name="ImgPreview"
-           BackgroundColor="LightGray"
-           WidthRequest="300"
-           HeightRequest="300"
-           Aspect="AspectFit"/>
+            <!-- Quality Progress Indicator -->
+            <Frame BackgroundColor="LightGray" CornerRadius="10" Padding="10">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Quality Requirements:" FontSize="16" TextColor="Black"/>
+                    <Label Text="Quality ≥ 60, NFIQ ≤ 2" FontSize="14" TextColor="DarkBlue"/>
+                    <ProgressBar x:Name="QualityProgress" Progress="0"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Fingerprint Preview -->
+            <Frame BackgroundColor="LightGray" CornerRadius="10" Padding="5" HorizontalOptions="Center">
+                <Image x:Name="ImgPreview"
+                       WidthRequest="300"
+                       HeightRequest="300"
+                       Aspect="AspectFit"
+                       BackgroundColor="LightGray"/>
+            </Frame>
 
         </VerticalStackLayout>
-
-
     </ScrollView>
-
 </ContentPage>
