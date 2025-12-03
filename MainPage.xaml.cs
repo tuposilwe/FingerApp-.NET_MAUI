@@ -36,7 +36,7 @@ namespace MauiApp3
             {
                 while (!deviceMonitorCancellationTokenSource.Token.IsCancellationRequested)
                 {
-                    await Task.Delay(2000);
+                    await Task.Delay(10000);
 
                     try
                     {
@@ -119,6 +119,9 @@ namespace MauiApp3
             BtnCheckStatus.IsEnabled = isDeviceConnected;
             BtnGetCapture.IsEnabled = isDeviceInitialized;
             BtnAutoCapture.IsEnabled = isDeviceInitialized;
+            BtnEnroll.IsEnabled = isDeviceInitialized;
+            BtnVerify.IsEnabled = isDeviceInitialized;
+            BtnIdentify.IsEnabled = isDeviceInitialized;
 
             // Update Auto Capture button appearance
             if (isWaitingForQuality)
@@ -395,6 +398,188 @@ namespace MauiApp3
                     });
                 }
             });
+        }
+        #endregion
+
+        #region Fingerprint Matching Functions
+        private async void Enroll_Clicked(object sender, EventArgs e)
+        {
+            if (!isDeviceInitialized)
+            {
+                await DisplayAlert("Error", "Device not initialized", "OK");
+                return;
+            }
+
+            // Get user ID
+            string userId = await DisplayPromptAsync("Enrollment",
+                "Enter User ID:",
+                "Enroll",
+                "Cancel",
+                "User001",
+                maxLength: 50);
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return;
+
+            // Check if we have a good quality fingerprint
+            var previewResponse = await SendCommand("GET_PREVIEW");
+            if (previewResponse.StartsWith("ERROR"))
+            {
+                await DisplayAlert("Error", "No fingerprint preview available", "OK");
+                return;
+            }
+
+            var parts = previewResponse.Split('|');
+            if (parts.Length >= 3 &&
+                int.TryParse(parts[1], out int quality) &&
+                int.TryParse(parts[2], out int nfiq))
+            {
+                if (quality < 60 || nfiq > 2)
+                {
+                    await DisplayAlert("Quality Check",
+                        $"Quality too low for enrollment\nCurrent: Quality={quality}, NFIQ={nfiq}\nRequired: Quality≥60, NFIQ≤2",
+                        "OK");
+                    return;
+                }
+            }
+
+            // Perform enrollment
+            LblStatus.Text = "Enrolling fingerprint...";
+            string result = await SendCommand($"ENROLL|{userId}");
+
+            if (result.StartsWith("OK"))
+                await DisplayAlert("Success", result, "OK");
+            else
+                await DisplayAlert("Error", result, "OK");
+
+            LblStatus.Text = result;
+        }
+
+        private async void Verify_Clicked(object sender, EventArgs e)
+        {
+            if (!isDeviceInitialized)
+            {
+                await DisplayAlert("Error", "Device not initialized", "OK");
+                return;
+            }
+
+            // Get user ID to verify
+            string userId = await DisplayPromptAsync("Verification",
+                "Enter User ID to verify:",
+                "Verify",
+                "Cancel",
+                "User001",
+                maxLength: 50);
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return;
+
+            // Get database info
+            string dbInfo = await SendCommand("GET_DATABASE_INFO");
+
+            // Perform verification
+            LblStatus.Text = "Verifying fingerprint...";
+            string result = await SendCommand($"VERIFY|{userId}");
+
+            await DisplayAlert("Verification Result",
+                $"Database: {dbInfo}\n\n{result}",
+                "OK");
+
+            LblStatus.Text = result;
+        }
+
+        private async void Identify_Clicked(object sender, EventArgs e)
+        {
+            if (!isDeviceInitialized)
+            {
+                await DisplayAlert("Error", "Device not initialized", "OK");
+                return;
+            }
+
+            // Get database info
+            string dbInfo = await SendCommand("GET_DATABASE_INFO");
+
+            // Perform identification
+            LblStatus.Text = "Identifying fingerprint...";
+            string result = await SendCommand("IDENTIFY");
+
+            await DisplayAlert("Identification Result",
+                $"Database: {dbInfo}\n\n{result}",
+                "OK");
+
+            LblStatus.Text = result;
+        }
+
+        private async void ListUsers_Clicked(object sender, EventArgs e)
+        {
+            string users = await SendCommand("LIST_USERS");
+            await DisplayAlert("Enrolled Users", users, "OK");
+        }
+
+        private async void DeleteUser_Clicked(object sender, EventArgs e)
+        {
+            string userId = await DisplayPromptAsync("Delete User",
+                "Enter User ID to delete:",
+                "Delete",
+                "Cancel",
+                "",
+                maxLength: 50);
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return;
+
+            bool confirm = await DisplayAlert("Confirm",
+                $"Are you sure you want to delete user '{userId}'?",
+                "Delete",
+                "Cancel");
+
+            if (confirm)
+            {
+                string result = await SendCommand($"DELETE_USER|{userId}");
+                await DisplayAlert("Result", result, "OK");
+                LblStatus.Text = result;
+            }
+        }
+
+        private async void MatchTemplates_Clicked(object sender, EventArgs e)
+        {
+            // Get template 1
+            string template1 = await DisplayPromptAsync("Template 1",
+                "Enter first template (Base64) or leave empty for current:",
+                "Next",
+                "Cancel",
+                "",
+                maxLength: -1);
+
+            if (template1 == null) // User cancelled
+                return;
+
+            if (string.IsNullOrEmpty(template1))
+            {
+                // Get current template
+                template1 = await SendCommand("GET_LAST_TEMPLATE");
+                if (template1.StartsWith("ERROR"))
+                {
+                    await DisplayAlert("Error", template1, "OK");
+                    return;
+                }
+            }
+
+            // Get template 2
+            string template2 = await DisplayPromptAsync("Template 2",
+                "Enter second template (Base64):",
+                "Match",
+                "Cancel",
+                "",
+                maxLength: -1);
+
+            if (string.IsNullOrWhiteSpace(template2))
+                return;
+
+            // Perform matching
+            string result = await SendCommand($"MATCH_TEMPLATES|{template1}|{template2}");
+            await DisplayAlert("Matching Result", result, "OK");
+            LblStatus.Text = result;
         }
         #endregion
 
