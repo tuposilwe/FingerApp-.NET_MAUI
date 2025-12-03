@@ -65,16 +65,4 @@
 	  </Reference>
 	</ItemGroup>
 
-	<ItemGroup>
-	  <None Update="matra_sdk\iengine_ansi_iso.dll">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </None>
-	  <None Update="matra_sdk\MANTRA.MFS100.dll">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </None>
-	  <None Update="matra_sdk\mfs100dll.dll">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </None>
-	</ItemGroup>
-
 </Project>

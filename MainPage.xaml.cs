@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Dispatching;
+using System.Diagnostics;
 
 namespace MauiApp3
 {
@@ -36,7 +37,7 @@ namespace MauiApp3
             {
                 while (!deviceMonitorCancellationTokenSource.Token.IsCancellationRequested)
                 {
-                    await Task.Delay(10000);
+                    await Task.Delay(2000);
 
                     try
                     {
@@ -149,7 +150,8 @@ namespace MauiApp3
                 using var writer = new StreamWriter(client) { AutoFlush = true };
 
                 await writer.WriteLineAsync(cmd);
-                string? response = await reader.ReadLineAsync();
+
+                string? response = await reader.ReadToEndAsync();
                 return response ?? "";
             }
             catch (Exception ex)
@@ -176,6 +178,10 @@ namespace MauiApp3
 
         private async void Uninit_Clicked(object sender, EventArgs e)
         {
+            ImgPreview.Source = null;
+            LblQuality.Text = "Quality: N/A, NFIQ: N/A";
+            QualityProgress.Progress = 0;
+
             StopPollingPreview();
             LblStatus.Text = await SendCommand("UNINIT");
 
@@ -513,7 +519,23 @@ namespace MauiApp3
         private async void ListUsers_Clicked(object sender, EventArgs e)
         {
             string users = await SendCommand("LIST_USERS");
-            await DisplayAlert("Enrolled Users", users, "OK");
+            //await DisplayAlert("Enrolled Users", users, "OK");
+
+            Debug.WriteLine(users);
+
+            await Navigation.PushAsync(new ContentPage
+            {
+                Title = "Enrolled Users",
+                Content = new ScrollView
+                {
+                    Content = new Label
+                    {
+                        Text = users,
+                        FontSize = 16,
+                        Margin = 20
+                    }
+                }
+            });
         }
 
         private async void DeleteUser_Clicked(object sender, EventArgs e)
