@@ -16,6 +16,8 @@
 		<SingleProject>true</SingleProject>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<PlatformTarget>x64</PlatformTarget>
+		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
 
 		<!-- Display name -->
 		<ApplicationTitle>MauiApp3</ApplicationTitle>
@@ -55,14 +57,16 @@
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Maui.Essentials" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
-		<PackageReference Include="System.Drawing.Common" Version="10.0.0" />
 		<PackageReference Include="System.Management" Version="10.0.0" />
 	</ItemGroup>
 
+	<!-- Mantra MFS100 SDK 9.0.2.5. It needs Windows Forms, and the native DLLs here are the 64-bit ones. -->
 	<ItemGroup>
-	  <Reference Include="MANTRA.MFS100">
-	    <HintPath>..\FingerprintApp\sdk\MANTRA.MFS100.dll</HintPath>
-	  </Reference>
+		<FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+		<Reference Include="MANTRA.MFS100">
+			<HintPath>Sdk\MANTRA.MFS100.dll</HintPath>
+		</Reference>
+		<None Include="Sdk\MFS100Dll.dll;Sdk\iengine_ansi_iso.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>
