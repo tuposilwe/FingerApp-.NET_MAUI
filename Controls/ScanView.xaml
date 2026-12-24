@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="MauiApp3.Controls.ScanView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <VerticalStackLayout Spacing="14">
+        <Grid HeightRequest="272" HorizontalOptions="Center" WidthRequest="272">
+            <GraphicsView x:Name="Ring" />
+            <Border
+                BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
+                HeightRequest="232"
+                HorizontalOptions="Center"
+                StrokeShape="Ellipse"
+                StrokeThickness="0"
+                VerticalOptions="Center"
+                WidthRequest="232">
+                <Grid>
+                    <Label
+                        x:Name="Placeholder"
+                        FontFamily="Segoe MDL2 Assets"
+                        FontSize="96"
+                        HorizontalOptions="Center"
+                        Opacity="0.35"
+                        Text="&#xE928;"
+                        TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                        VerticalOptions="Center" />
+                    <Image x:Name="Preview" Aspect="AspectFill" SemanticProperties.Description="Live fingerprint" />
+                </Grid>
+            </Border>
+        </Grid>
+        <Label
+            x:Name="Title"
+            AutomationId="ScanTitle"
+            FontSize="20"
+            HorizontalTextAlignment="Center"
+            Style="{StaticResource CardTitle}" />
+        <Label
+            x:Name="Detail"
+            AutomationId="ScanDetail"
+            HorizontalTextAlignment="Center"
+            Style="{StaticResource Caption}" />
+    </VerticalStackLayout>
+</ContentView>

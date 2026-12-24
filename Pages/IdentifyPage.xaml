@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MauiApp3.Pages.IdentifyPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:MauiApp3.Controls">
+    <ScrollView>
+        <VerticalStackLayout Padding="32" Spacing="20">
+            <VerticalStackLayout Spacing="2">
+                <Label Style="{StaticResource PageTitle}" Text="Identify" />
+                <Label x:Name="LblSummary" AutomationId="Summary" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+
+            <Grid x:Name="Columns" ColumnSpacing="20" RowDefinitions="Auto,Auto" RowSpacing="20">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="18">
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                            <Button x:Name="BtnModeIdentify" AutomationId="ModeIdentify" Clicked="ModeIdentify_Clicked" Text="Who is this?" />
+                            <Button x:Name="BtnModeVerify" AutomationId="ModeVerify" Clicked="ModeVerify_Clicked" Text="Check a person" />
+                        </HorizontalStackLayout>
+                        <Picker
+                            x:Name="PickUser"
+                            Title="Choose a person"
+                            AutomationId="PickUser"
+                            HorizontalOptions="Center"
+                            IsVisible="False"
+                            WidthRequest="280" />
+
+                        <controls:ScanView x:Name="Scan" />
+
+                        <Button
+                            x:Name="BtnScan"
+                            AutomationId="Scan"
+                            Clicked="Scan_Clicked"
+                            HorizontalOptions="Center"
+                            Style="{StaticResource PrimaryButton}"
+                            WidthRequest="220" />
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Label Text="Hands-free: keep scanning" VerticalOptions="Center" />
+                            <Switch x:Name="SwHandsFree" WidthRequest="44" AutomationId="HandsFree" SemanticProperties.Description="Hands-free scanning" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout x:Name="Side" Spacing="20">
+                    <Border x:Name="ResultCard" IsVisible="False" Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <Border HeightRequest="64" Style="{StaticResource Avatar}" WidthRequest="64">
+                                <Label x:Name="ResultInitials" FontSize="22" Style="{StaticResource AvatarText}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label x:Name="ResultIcon" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalOptions="Center" />
+                                    <Label x:Name="ResultOutcome" AutomationId="ResultOutcome" FontFamily="OpenSansSemibold" />
+                                </HorizontalStackLayout>
+                                <Label x:Name="ResultName" AutomationId="ResultName" FontSize="20" Style="{StaticResource CardTitle}" />
+                                <Label x:Name="ResultDetail" AutomationId="ResultDetail" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Style="{StaticResource CardTitle}" Text="Recent activity" />
+                            <VerticalStackLayout x:Name="RecentList" BindableLayout.ItemTemplate="{StaticResource ActivityTemplate}">
+                                <BindableLayout.EmptyView>
+                                    <Label Style="{StaticResource Caption}" Text="Scans will show up here." />
+                                </BindableLayout.EmptyView>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Button
+                        x:Name="BtnSaveFiles"
+                        AutomationId="SaveFiles"
+                        Clicked="SaveFiles_Clicked"
+                        HorizontalOptions="Start"
+                        Style="{StaticResource PlainButton}"
+                        Text="Scan and save image files" />
+                </VerticalStackLayout>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

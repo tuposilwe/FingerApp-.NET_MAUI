@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MauiApp3.Pages.EnrollPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:MauiApp3.Controls">
+    <ScrollView>
+        <VerticalStackLayout Padding="32" Spacing="20">
+            <VerticalStackLayout Spacing="2">
+                <Label Style="{StaticResource PageTitle}" Text="Enroll" />
+                <Label Style="{StaticResource Caption}" Text="Add a person by scanning the same finger three times" />
+            </VerticalStackLayout>
+
+            <Grid x:Name="Columns" ColumnSpacing="20" RowDefinitions="Auto,Auto" RowSpacing="20">
+                <Border Style="{StaticResource Card}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="User ID" />
+                        <Entry x:Name="TxtId" AutomationId="UserId" MaxLength="50" Placeholder="For example EMP-001" SemanticProperties.Description="User ID" />
+                        <Label Margin="0,8,0,0" Text="Full name (optional)" />
+                        <Entry x:Name="TxtName" AutomationId="FullName" MaxLength="100" SemanticProperties.Description="Full name" />
+                        <Label Margin="0,8,0,0" Text="Department (optional)" />
+                        <Entry x:Name="TxtDepartment" AutomationId="Department" MaxLength="100" SemanticProperties.Description="Department" />
+                        <Label x:Name="LblError" AutomationId="FormError" IsVisible="False" TextColor="{StaticResource Bad}" />
+                        <Button
+                            x:Name="BtnEnroll"
+                            Margin="0,14,0,0"
+                            AutomationId="StartEnroll"
+                            Clicked="Enroll_Clicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border x:Name="ScanCard" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="18">
+                        <controls:ScanView x:Name="Scan" />
+                        <HorizontalStackLayout x:Name="Steps" HorizontalOptions="Center" Spacing="10">
+                            <BoxView CornerRadius="4" HeightRequest="8" WidthRequest="44" />
+                            <BoxView CornerRadius="4" HeightRequest="8" WidthRequest="44" />
+                            <BoxView CornerRadius="4" HeightRequest="8" WidthRequest="44" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

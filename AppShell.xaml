@@ -1,14 +1,61 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
 <Shell
     x:Class="MauiApp3.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:MauiApp3"
-    Title="MauiApp3">
+    xmlns:pages="clr-namespace:MauiApp3.Pages"
+    FlyoutBackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+    FlyoutBehavior="Locked"
+    FlyoutWidth="220"
+    Shell.NavBarIsVisible="False">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <Shell.ItemTemplate>
+        <DataTemplate x:DataType="local:NavItem">
+            <Grid
+                Padding="12,0"
+                ColumnDefinitions="Auto,*"
+                ColumnSpacing="14"
+                HeightRequest="44"
+                SemanticProperties.Description="{Binding Title}">
+                <Label
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="18"
+                    Text="{Binding Glyph}"
+                    TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                    VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+    </Shell.ItemTemplate>
 
+    <Shell.FlyoutFooter>
+        <HorizontalStackLayout Padding="16,14" Spacing="10">
+            <Ellipse
+                x:Name="StatusDot"
+                HeightRequest="10"
+                VerticalOptions="Center"
+                WidthRequest="10" />
+            <VerticalStackLayout>
+                <Label x:Name="StatusText" AutomationId="ScannerStatus" FontFamily="OpenSansSemibold" FontSize="13" />
+                <Label x:Name="StatusDetail" MaximumWidthRequest="160" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+        </HorizontalStackLayout>
+    </Shell.FlyoutFooter>
+
+    <local:NavItem Title="Identify" Glyph="&#xE928;">
+        <ShellContent ContentTemplate="{DataTemplate pages:IdentifyPage}" Route="identify" />
+    </local:NavItem>
+    <local:NavItem Title="Enroll" Glyph="&#xE8FA;">
+        <ShellContent ContentTemplate="{DataTemplate pages:EnrollPage}" Route="enroll" />
+    </local:NavItem>
+    <local:NavItem Title="Users" Glyph="&#xE716;">
+        <ShellContent ContentTemplate="{DataTemplate pages:UsersPage}" Route="users" />
+    </local:NavItem>
+    <local:NavItem Title="History" Glyph="&#xE81C;">
+        <ShellContent ContentTemplate="{DataTemplate pages:HistoryPage}" Route="history" />
+    </local:NavItem>
+    <local:NavItem Title="Settings" Glyph="&#xE713;">
+        <ShellContent ContentTemplate="{DataTemplate pages:SettingsPage}" Route="settings" />
+    </local:NavItem>
 </Shell>

@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MauiApp3.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <ScrollView>
+        <VerticalStackLayout Padding="32" HorizontalOptions="Start" MaximumWidthRequest="720" Spacing="20">
+            <Label Style="{StaticResource PageTitle}" Text="Settings" />
+
+            <Border Style="{StaticResource Card}" WidthRequest="640">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" RowDefinitions="Auto,Auto,Auto" RowSpacing="22">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label FontFamily="OpenSansSemibold" Text="Appearance" />
+                        <Label Style="{StaticResource Caption}" Text="Light, dark, or the same as Windows" />
+                    </VerticalStackLayout>
+                    <Picker x:Name="PickTheme" Grid.Column="1" AutomationId="Theme" SelectedIndexChanged="Theme_Changed" SemanticProperties.Description="Appearance" WidthRequest="180" />
+
+                    <VerticalStackLayout Grid.Row="1" VerticalOptions="Center">
+                        <Label FontFamily="OpenSansSemibold" Text="Match strictness" />
+                        <Label Style="{StaticResource Caption}" Text="Stricter means fewer false matches but more retries" />
+                    </VerticalStackLayout>
+                    <Picker x:Name="PickStrictness" Grid.Row="1" Grid.Column="1" AutomationId="Strictness" SelectedIndexChanged="Strictness_Changed" SemanticProperties.Description="Match strictness" WidthRequest="180" />
+
+                    <VerticalStackLayout Grid.Row="2" VerticalOptions="Center">
+                        <Label FontFamily="OpenSansSemibold" Text="Sounds" />
+                        <Label Style="{StaticResource Caption}" Text="Play a sound when a scan finishes" />
+                    </VerticalStackLayout>
+                    <Switch x:Name="SwSounds" Grid.Row="2" Grid.Column="1" WidthRequest="44" AutomationId="Sounds" HorizontalOptions="End" SemanticProperties.Description="Sounds" Toggled="Sounds_Toggled" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}" WidthRequest="640">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label FontFamily="OpenSansSemibold" Text="Saved fingerprint files" />
+                        <Label x:Name="LblCaptures" AutomationId="CaptureCount" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                    <Button x:Name="BtnDeleteCaptures" Grid.Column="1" AutomationId="DeleteCaptures" Clicked="DeleteCaptures_Clicked" Style="{StaticResource DangerButton}" Text="Delete all" />
+                    <Button x:Name="BtnOpenCaptures" Grid.Column="2" AutomationId="OpenCaptures" Clicked="OpenCaptures_Clicked" Style="{StaticResource SoftButton}" Text="Open folder" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MauiApp3.Pages.HistoryPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Grid Padding="32" RowDefinitions="Auto,Auto,*" RowSpacing="20">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <VerticalStackLayout Spacing="2">
+                <Label Style="{StaticResource PageTitle}" Text="History" />
+                <Label x:Name="LblCount" AutomationId="HistoryCount" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <Button x:Name="BtnClear" Grid.Column="1" AutomationId="ClearHistory" Clicked="Clear_Clicked" Style="{StaticResource DangerButton}" Text="Clear" VerticalOptions="Center" />
+            <Button x:Name="BtnExport" Grid.Column="2" AutomationId="Export" Clicked="Export_Clicked" Style="{StaticResource PrimaryButton}" Text="Export CSV" VerticalOptions="Center" />
+        </Grid>
+        <HorizontalStackLayout Grid.Row="1" Spacing="8">
+            <Button x:Name="BtnAll" AutomationId="FilterAll" Clicked="Filter_Clicked" Text="All" />
+            <Button x:Name="BtnMatched" AutomationId="FilterMatched" Clicked="Filter_Clicked" Text="Matched" />
+            <Button x:Name="BtnRejected" AutomationId="FilterRejected" Clicked="Filter_Clicked" Text="Rejected" />
+        </HorizontalStackLayout>
+        <Border Grid.Row="2" Padding="24,8" Style="{StaticResource Card}">
+            <CollectionView x:Name="EntryList" ItemTemplate="{StaticResource ActivityTemplate}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <Label Margin="0,24" HorizontalTextAlignment="Center" Style="{StaticResource Caption}" Text="Nothing to show yet." />
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </Border>
+    </Grid>
+</ContentPage>

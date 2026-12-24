@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MauiApp3.Pages.UsersPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:MauiApp3.Pages">
+    <Grid Padding="32" RowDefinitions="Auto,Auto,*" RowSpacing="20">
+        <Grid ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Spacing="2">
+                <Label Style="{StaticResource PageTitle}" Text="Users" />
+                <Label x:Name="LblCount" AutomationId="UserCount" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" AutomationId="GoEnroll" Clicked="Enroll_Clicked" Style="{StaticResource PrimaryButton}" Text="Add person" VerticalOptions="Center" />
+        </Grid>
+        <Entry
+            x:Name="TxtSearch"
+            Grid.Row="1"
+            AutomationId="Search"
+            Placeholder="Search by name, ID or department"
+            SemanticProperties.Description="Search users"
+            TextChanged="Search_Changed" />
+        <CollectionView x:Name="UserList" Grid.Row="2" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout ItemSpacing="10" Orientation="Vertical" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="pages:UserRow">
+                    <Border Padding="16,12" Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                            <Border Style="{StaticResource Avatar}">
+                                <Label Style="{StaticResource AvatarText}" Text="{Binding Initials}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label FontFamily="OpenSansSemibold" FontSize="15" LineBreakMode="TailTruncation" Text="{Binding Name}" />
+                                <Label LineBreakMode="TailTruncation" Style="{StaticResource Caption}" Text="{Binding Detail}" />
+                            </VerticalStackLayout>
+                            <Button
+                                Grid.Column="2"
+                                Clicked="Delete_Clicked"
+                                CommandParameter="{Binding .}"
+                                Style="{StaticResource DangerButton}"
+                                Text="Delete"
+                                VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Label
+            x:Name="LblEmpty"
+            Grid.Row="2"
+            Margin="0,24"
+            AutomationId="NoUsers"
+            HorizontalTextAlignment="Center"
+            Style="{StaticResource Caption}" />
+    </Grid>
+</ContentPage>
