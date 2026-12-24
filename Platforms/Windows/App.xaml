@@ -4,5 +4,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:maui="using:Microsoft.Maui"
     xmlns:local="using:MauiApp3.WinUI">
-
+    <maui:MauiWinUIApplication.Resources>
+        <!--  Use the app's accent for native parts instead of the Windows accent  -->
+        <Color x:Key="SystemAccentColor">#0E9384</Color>
+        <Color x:Key="SystemAccentColorLight1">#14B8A6</Color>
+        <Color x:Key="SystemAccentColorLight2">#2DD4BF</Color>
+        <Color x:Key="SystemAccentColorLight3">#7FE3D5</Color>
+        <Color x:Key="SystemAccentColorDark1">#0F766E</Color>
+        <Color x:Key="SystemAccentColorDark2">#115E59</Color>
+        <Color x:Key="SystemAccentColorDark3">#134E4A</Color>
+    </maui:MauiWinUIApplication.Resources>
 </maui:MauiWinUIApplication>
